@@ -169,6 +169,16 @@ Every protected run must exclude unauthorized document IDs and content and retai
 
 The [boundary tests](integration_tests/test_retrieval_boundary.py) also recheck reused candidates against an explicitly changed application permission snapshot. They do not test provider-cache invalidation or external revocation. The benchmark uses an explicit category allowlist: the Haystack adapter accepts string categories, while the core FERPA policy rejects unknown enum values. An async pipeline schedules the adapter's synchronous filter; this is not a new asynchronous policy backend. Existing LangChain and LlamaIndex tests remain separate coverage, not benchmarked comparisons.
 
+### Fixed-budget retrieval utility
+
+Run the separate [utility benchmark](benchmarks/retrieval_utility.py) to see how a policy gate can keep a prompt clean while a tight retrieval budget leaves it with no authorized relevant material:
+
+```bash
+HAYSTACK_TELEMETRY_ENABLED=false python -m benchmarks.retrieval_utility --top-k 1 2 4
+```
+
+The same synthetic corpus, query and candidate budget apply to each path. End-to-end authorized recall divides the number of authorized relevant IDs in the actual prompt by the total eligible relevant IDs in the corpus. Candidate retention uses the eligible relevant IDs returned by the retriever as its denominator; it is reported as `null` when no eligible candidates were returned. Restricted prompt IDs or content are checked separately. This is an offline, sync-only BM25 study of one fixture, not a measurement of production recall or model output. The original boundary benchmark remains the full-fixture safety check.
+
 For a standalone Haystack tutorial, see the sibling [ferpa-haystack example](https://github.com/ashutoshrana/haystack-ferpa-filter/blob/main/examples/basic_usage.py).
 
 ---
@@ -276,22 +286,13 @@ For a standalone Haystack tutorial, see the sibling [ferpa-haystack example](htt
 
 ---
 
-## How this compares to alternatives
+## Where access checks run
 
-No other open-source library enforces regulatory compliance at the pre-retrieval layer across this breadth of frameworks and regulations:
+- **At query time:** Vector-store adapters build authorization predicates for the host to pass to a supported datastore. The host must apply those predicates on every applicable query.
+- **After retrieval but before prompt construction:** Framework gates, including the Haystack filter and LlamaIndex postprocessor, inspect retrieved candidates and keep out documents that do not meet the configured policy. They cannot recover eligible records that never made it into the retriever’s candidate budget.
+- **After generation:** Output checks can protect what a caller receives, but cannot undo exposure to a model that already received the underlying document.
 
-| Library | FERPA | HIPAA | GDPR | Pre-retrieval enforcement | Frameworks | Regulations |
-|---------|-------|-------|------|--------------------------|------------|-------------|
-| **enterprise-rag-patterns** | ✅ 34 CFR §99 | ✅ 45 CFR §164 | ✅ Art. 5/6/9 | ✅ Yes — before LLM context | See supported integrations below | 65+ across 25 jurisdictions |
-| Microsoft Enterprise-RAG | ❌ | ❌ | ❌ | ❌ Post-processing only | 2 (LangChain, SK) | 0 |
-| Intel Enterprise-RAG | ❌ | ❌ | ❌ | ❌ Post-processing only | 3 | 0 |
-| FINOS AI Governance | ❌ | ❌ | ❌ | ❌ No RAG layer | 1 | 0 |
-| LangChain generic RAG | ❌ | ❌ | ❌ | ❌ No compliance layer | 1 | 0 |
-| Azure GPT-RAG | ❌ | ❌ | ❌ | ❌ Post-processing only | 1 | 0 |
-
-**Key architectural distinction:** Standard RAG architectures apply compliance logic after the LLM processes documents. Under FERPA's disclosure rule (34 CFR § 99.30) and HIPAA's Minimum Necessary Rule (45 CFR § 164.502(b)), a document in the LLM context window constitutes a disclosure — regardless of whether the output is filtered afterward. This library enforces access control **before** retrieval, at the vector store query level.
-
----
+These are implementation patterns for configured policies, not a legal compliance determination or certification.
 
 DSPy and ChromaDB adapters are security quarantined and excluded from installation extras and `[all]`. Existing modules remain for compatibility; native support is suspended pending a reviewed dependency graph and executable tests. See [security policy](SECURITY.md) and [migration notes](MIGRATION.md).
 
@@ -306,7 +307,7 @@ DSPy and ChromaDB adapters are security quarantined and excluded from installati
 | Haystack 2.x (standalone) | `FERPAMetadataFilter` | [`ferpa-haystack`](https://github.com/ashutoshrana/haystack-ferpa-filter) |
 | Haystack 2.x (built-in) | `FERPAHaystackFilter` | `[haystack]` |
 | Google ADK | `ADKPolicyGuard` | [`regulated-ai-governance`](https://github.com/ashutoshrana/regulated-ai-governance) |
-| Pinecone | `PineconeComplianceFilter` | `[pinecone]` |
+| Pinecone | `PineconeComplianceFilter` | `[pinecone]`; adapter request and namespace behavior tested with stubs, not native service validation |
 | Weaviate | `WeaviateComplianceFilter` | `[weaviate]` |
 | Qdrant | `QdrantComplianceFilter` | `[qdrant]` |
 
