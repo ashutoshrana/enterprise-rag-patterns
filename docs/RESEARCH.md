@@ -7,8 +7,12 @@ installing the package makes a deployment compliant.
 
 The [Open Source Definition](https://opensource.org/osd) requires a license
 that allows use, modification, and redistribution without a field-of-use
-restriction. MIT is an OSI-approved license. There is no contributor license
-agreement that asks for rights beyond MIT. Forks do not need permission.
+restriction. MIT is an OSI-approved license. `pyproject.toml` records it as
+the SPDX expression `MIT`. Current setuptools rejects the older Trove
+classifier `License :: OSI Approved :: MIT License` when that expression is
+set (PEP 639), so the expression is the machine-readable license. There is
+no contributor license agreement that asks for rights beyond MIT. Forks do
+not need permission.
 
 ## Method
 
