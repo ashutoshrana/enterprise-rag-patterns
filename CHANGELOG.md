@@ -24,6 +24,8 @@ nothing in this entry is published to PyPI.
 
 - `[maf]` extra for `agent-framework-core>=1.26.0`, and `FERPAAgentMiddleware.as_native()` function middleware that filters retrieval results. The extra is not part of `[all]`. The legacy `on_message` hook remains.
 - LlamaIndex workflow test covering 0.13 and the 0.14 removal of `Workflow.send_event`, `stream_events`, and `add_workflows`.
+- Haystack 3 `FERPAHaystackRetrievalHook` for Agent `after_tool` results. `before_tool` runs before documents exist, so the grant is applied when the tool result is in state.
+- Open research record in `docs/RESEARCH.md`. The license is OSI-approved MIT with no additional contributor agreement.
 
 ## [0.49.0] — 2026-11-02
 

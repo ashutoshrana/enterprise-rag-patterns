@@ -3,11 +3,10 @@ message: "If you use these patterns in your work, please cite using the metadata
 type: software
 title: "enterprise-rag-patterns: Enterprise RAG Architecture Patterns with FERPA Compliance"
 abstract: >
-  Reference implementation of retrieval-augmented generation (RAG) patterns
-  for enterprise environments operating under regulatory constraints.
-  Includes compliance-aware context policy with audit logging (FERPA 34 CFR § 99.32;
-  extensible to HIPAA, GLBA, and similar frameworks), cross-channel session continuity,
-  and governed AI escalation primitives. Cloud-agnostic and platform-agnostic.
+  MIT-licensed open research on identity-scoped retrieval for RAG pipelines.
+  The package provides policy objects, audit records, and framework adapters.
+  It does not certify compliance with FERPA or any other law. Sources and
+  rejected claims are in docs/RESEARCH.md.
 authors:
   - family-names: "Rana"
     given-names: "Ashutosh"

@@ -13,6 +13,8 @@ source changes and are not a release announcement.
   (2025 ids and the 2026 catalog), NIST AI RMF, ISO 27001, PCI DSS, and SOC 2.
 - A Microsoft Agent Framework retrieval middleware behind the `[maf]` extra
   (`agent-framework-core>=1.26.0`). It is optional and is not part of `[all]`.
+- A Haystack 3 Agent `after_tool` hook. `before_tool` runs before a retrieval
+  tool returns documents, so the grant is applied to the tool result.
 - Haystack 2.20.0 remains the minimum native pipeline version. Haystack 3.5.0
   is the primary qualified line, including fresh-process deserialization under
   the allowlist.
@@ -26,14 +28,10 @@ source changes and are not a release announcement.
   produced in this change.
 - CrewAI, AutoGen, Semantic Kernel, Pydantic AI, and Google ADK are not
   adapters in this repository. AutoGen is not a planned port.
-- The Haystack 3 Agent hook example (`before_tool` / `before_llm`) is not in
-  this change. The pipeline component and its allowlist behavior are covered.
 - OpenSearch and Redis vector adapters are not started.
 
 ## Near-term work that would need its own review
 
-- A Haystack Agent hook that applies the same identity grant to tool calls,
-  with a real-SDK test and a bypass canary.
 - A fresh DSPy dependency audit before any extra is restored.
 - Restack of release notes against the diff when the version is actually bumped.
   This checkout does not bump or publish the version.

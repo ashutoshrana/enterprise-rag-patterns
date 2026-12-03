@@ -19,6 +19,8 @@ Use this package when you need framework-independent policy objects, multiple re
 
 **Limits:** your application must authenticate the caller, supply trustworthy authorization scopes and ingestion metadata, and route only filtered results into prompts. Public classification is an explicit trusted ingestion decision; missing private metadata is denied. These controls support access-policy implementation; installing the package does not establish legal compliance or secure an entire application.
 
+**Open source research:** the license is OSI-approved MIT, with no extra contributor agreement. What was checked on 3 December 2026, including sources and rejected claims, is in [docs/RESEARCH.md](docs/RESEARCH.md).
+
 ---
 
 ## The problem this solves
@@ -408,4 +410,4 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) and [GOVERNANCE.md](./GOVERNANCE.md). 
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, an OSI-approved license — see [LICENSE](LICENSE). The research record is under the same license: [docs/RESEARCH.md](docs/RESEARCH.md).

@@ -23,13 +23,18 @@ systems are welcome.
 
 ## 1. Development setup
 
+Python 3.11 or newer is required. The package is MIT-licensed. Contributions
+are accepted under that same license; there is no separate contributor
+license agreement. Regulatory modules are open research, not a certification.
+See [docs/RESEARCH.md](docs/RESEARCH.md).
+
 ```bash
 # 1. Clone the repository
 git clone https://github.com/ashutoshrana/enterprise-rag-patterns.git
 cd enterprise-rag-patterns
 
 # 2. Create and activate a virtual environment
-python3 -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 
 # 3. Install the package in editable mode with all dev dependencies

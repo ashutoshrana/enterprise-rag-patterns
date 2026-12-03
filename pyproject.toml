@@ -48,6 +48,7 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
   "Topic :: Security",
   "Topic :: Office/Business",
+  "License :: OSI Approved :: MIT License",
 ]
 dependencies = []
 

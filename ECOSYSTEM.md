@@ -26,7 +26,7 @@ support commitment from this package.
 | Framework | Status | Integration | Install | Notes |
 |---|---|---|---|---|
 | LlamaIndex | Implemented | `FERPANodePostprocessor`, `FERPAWorkflowStep` | `llama-index-core>=0.13.0` | Qualified current line: 0.14.26. The workflow step does not call `Workflow.send_event` or `stream_events`, which 0.14 removed from `Workflow`. |
-| Haystack | Implemented | `FERPAHaystackFilter` | `haystack-ai>=2.20.0` | 2.20.0 remains the tested floor. 3.5.0 is the primary qualified line. Haystack 3 loads this component only when `enterprise_rag_patterns.integrations._haystack_component` is on the deserialization allowlist. |
+| Haystack | Implemented | `FERPAHaystackFilter`, `FERPAHaystackRetrievalHook` | `haystack-ai>=2.20.0` | 2.20.0 remains the tested floor. 3.5.0 is the primary qualified line. Haystack 3 loads the pipeline component only when `enterprise_rag_patterns.integrations._haystack_component` is on the deserialization allowlist. The Agent hook is `after_tool` and exists only on Haystack 3. |
 | LangChain | Implemented | `FERPAComplianceCallbackHandler`, `FERPAFilterRunnable` | `langchain-core>=1.3.3` | Qualified current line: 1.9.0. LCEL does not import `langchain.chains`. |
 | Microsoft Agent Framework | Optional extra | `FERPAAgentMiddleware.as_native()` | `agent-framework-core>=1.26.0` via `[maf]` | Native `FunctionMiddleware`. Not included in `[all]`. `on_message` remains for the duck-typed hook. |
 | DSPy | Security quarantined | `FERPADSPyRetriever`, `HIPAADSPyRetriever` | Extra removed | Modules remain. The package's own PyPI record showed no direct advisory on 3 December 2026; the transitive graph was not cleared, so the extra stays removed. |
