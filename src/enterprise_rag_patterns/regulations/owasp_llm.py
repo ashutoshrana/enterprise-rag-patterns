@@ -1,30 +1,35 @@
 """
-regulations/owasp_llm.py — OWASP LLM Top 10 (2025) security patterns for RAG.
+regulations/owasp_llm.py — OWASP LLM Top 10 security patterns for RAG.
 
-Provides RAG-specific security controls aligned with the OWASP Top 10 for Large
-Language Model Applications (v2.0, 2025 edition).
+Provides RAG-specific security controls aligned with the OWASP Top 10 for
+Large Language Model Applications. Identifiers are edition-specific.
+``OWASPLLMRisk`` keeps the 2025 values. ``OWASP_LLM_2026_CATALOG`` and
+``OWASP_LLM_CROSSWALK`` add the 3–4 August 2026 edition without renumbering
+stored 2025 audit ids.
 
-The two OWASP LLM risks most directly applicable to RAG pipelines are:
+Checked against the canonical 2026 list in
+``GenAI-Security-Project/GenAI-LLM-Top10`` ``2026/README.md`` (release date
+4 August 2026; the project page is dated 3 August 2026).
 
-  LLM02 — Sensitive Information Disclosure
-    RAG pipelines retrieve documents from knowledge bases that may contain PII,
-    credentials, confidential contracts, or regulated data (HIPAA, FERPA, GDPR).
-    Without pre-retrieval scoping, the LLM context window becomes an
-    uncontrolled data exposure surface.
+Risks this module implements directly:
 
-  LLM08 — Excessive Agency
-    A RAG pipeline with tool-calling capability may retrieve documents that
-    grant the LLM access to actions beyond its intended scope.  Vector store
-    queries should be scoped to the minimum data set authorized for the agent.
+  LLM02:2025 / LLM02:2026 — Sensitive Information Disclosure
+    RAG pipelines retrieve documents that may contain PII, credentials, or
+    regulated data. Without pre-retrieval scoping, the context window is an
+    exposure surface.
 
-Additional risks addressed:
-
-  LLM01 — Prompt Injection
+  LLM01:2025 / LLM01:2026 — Prompt Injection
     Adversarial content embedded in retrieved documents can hijack the LLM.
     A pre-synthesis content scan detects and quarantines suspicious patterns.
 
-  LLM06 — Excessive Autonomy (moved to LLM08 in v2.0)
-    Retrieval-based tool discovery should be policy-gated.
+  LLM08:2025 / LLM09:2026 — Vector and Embedding Weaknesses
+    Retrieval stores and embeddings are a distinct risk. In the 2025 edition
+    this is LLM08. In the 2026 edition it is LLM09. It is not Excessive Agency.
+
+  LLM06:2025 / LLM03:2026 — Excessive Agency
+    Tool permissions and approval requirements. The 2025 id is LLM06. The
+    2026 id is LLM03. LLM06:2026 is Unbounded Consumption, not agency and not
+    sensitive disclosure.
 
 Usage
 ------
@@ -54,13 +59,13 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
 
 class OWASPLLMRisk(str, Enum):
-    """OWASP LLM Top 10 (2025) risk identifiers."""
+    """OWASP LLM Top 10 (2025) risk identifiers. Values stay stable."""
 
     LLM01_PROMPT_INJECTION = "LLM01:2025"
     LLM02_SENSITIVE_DISCLOSURE = "LLM02:2025"
@@ -72,6 +77,107 @@ class OWASPLLMRisk(str, Enum):
     LLM08_VECTOR_EMBEDDING_WEAKNESS = "LLM08:2025"
     LLM09_MISINFORMATION = "LLM09:2025"
     LLM10_UNBOUNDED_CONSUMPTION = "LLM10:2025"
+
+
+class OWASPLLM2026Risk(str, Enum):
+    """OWASP LLM Top 10 (2026) risk identifiers. These do not replace 2025 values."""
+
+    LLM01_PROMPT_INJECTION = "LLM01:2026"
+    LLM02_SENSITIVE_DISCLOSURE = "LLM02:2026"
+    LLM03_EXCESSIVE_AGENCY = "LLM03:2026"
+    LLM04_SUPPLY_CHAIN = "LLM04:2026"
+    LLM05_DATA_POISONING = "LLM05:2026"
+    LLM06_UNBOUNDED_CONSUMPTION = "LLM06:2026"
+    LLM07_MISINFORMATION = "LLM07:2026"
+    LLM08_HIDDEN_CONTEXT_EXPOSURE = "LLM08:2026"
+    LLM09_VECTOR_EMBEDDING_WEAKNESS = "LLM09:2026"
+    LLM10_INSECURE_OUTPUT = "LLM10:2026"
+
+
+@dataclass(frozen=True)
+class OWASPLLMCatalogEntry:
+    """One published risk id and its official name for a single edition."""
+
+    risk_id: str
+    name: str
+    edition: str
+
+
+@dataclass(frozen=True)
+class OWASPLLMCrosswalk:
+    """Topic-stable mapping across editions.
+
+    ``system_prompt_leakage`` (LLM07:2025) was broadened, not copied, into
+    ``hidden_context_exposure`` (LLM08:2026). Those rows are not aliases.
+    """
+
+    topic: str
+    id_2025: str | None
+    id_2026: str | None
+    note: str = ""
+
+
+OWASP_LLM_2025_CATALOG: tuple[OWASPLLMCatalogEntry, ...] = (
+    OWASPLLMCatalogEntry("LLM01:2025", "Prompt Injection", "2025"),
+    OWASPLLMCatalogEntry("LLM02:2025", "Sensitive Information Disclosure", "2025"),
+    OWASPLLMCatalogEntry("LLM03:2025", "Supply Chain", "2025"),
+    OWASPLLMCatalogEntry("LLM04:2025", "Data and Model Poisoning", "2025"),
+    OWASPLLMCatalogEntry("LLM05:2025", "Improper Output Handling", "2025"),
+    OWASPLLMCatalogEntry("LLM06:2025", "Excessive Agency", "2025"),
+    OWASPLLMCatalogEntry("LLM07:2025", "System Prompt Leakage", "2025"),
+    OWASPLLMCatalogEntry("LLM08:2025", "Vector and Embedding Weaknesses", "2025"),
+    OWASPLLMCatalogEntry("LLM09:2025", "Misinformation", "2025"),
+    OWASPLLMCatalogEntry("LLM10:2025", "Unbounded Consumption", "2025"),
+)
+
+OWASP_LLM_2026_CATALOG: tuple[OWASPLLMCatalogEntry, ...] = (
+    OWASPLLMCatalogEntry("LLM01:2026", "Prompt Injection", "2026"),
+    OWASPLLMCatalogEntry("LLM02:2026", "Sensitive Information Disclosure", "2026"),
+    OWASPLLMCatalogEntry("LLM03:2026", "Excessive Agency", "2026"),
+    OWASPLLMCatalogEntry("LLM04:2026", "Supply Chain", "2026"),
+    OWASPLLMCatalogEntry("LLM05:2026", "Data and Model Poisoning", "2026"),
+    OWASPLLMCatalogEntry("LLM06:2026", "Unbounded Consumption", "2026"),
+    OWASPLLMCatalogEntry("LLM07:2026", "Misinformation", "2026"),
+    OWASPLLMCatalogEntry("LLM08:2026", "Hidden Context Exposure", "2026"),
+    OWASPLLMCatalogEntry("LLM09:2026", "Vector and Embedding Weaknesses", "2026"),
+    OWASPLLMCatalogEntry("LLM10:2026", "Improper Output Handling", "2026"),
+)
+
+OWASP_LLM_CROSSWALK: tuple[OWASPLLMCrosswalk, ...] = (
+    OWASPLLMCrosswalk("prompt_injection", "LLM01:2025", "LLM01:2026"),
+    OWASPLLMCrosswalk("sensitive_information_disclosure", "LLM02:2025", "LLM02:2026"),
+    OWASPLLMCrosswalk("supply_chain", "LLM03:2025", "LLM04:2026"),
+    OWASPLLMCrosswalk("data_and_model_poisoning", "LLM04:2025", "LLM05:2026"),
+    OWASPLLMCrosswalk("improper_output_handling", "LLM05:2025", "LLM10:2026"),
+    OWASPLLMCrosswalk("excessive_agency", "LLM06:2025", "LLM03:2026"),
+    OWASPLLMCrosswalk(
+        "system_prompt_leakage",
+        "LLM07:2025",
+        None,
+        "2026 broadens this topic into Hidden Context Exposure rather than keeping the 2025 name.",
+    ),
+    OWASPLLMCrosswalk(
+        "hidden_context_exposure",
+        None,
+        "LLM08:2026",
+        "New 2026 name. It is wider than System Prompt Leakage and is not Vector and Embedding Weaknesses.",
+    ),
+    OWASPLLMCrosswalk("vector_and_embedding_weaknesses", "LLM08:2025", "LLM09:2026"),
+    OWASPLLMCrosswalk("misinformation", "LLM09:2025", "LLM07:2026"),
+    OWASPLLMCrosswalk("unbounded_consumption", "LLM10:2025", "LLM06:2026"),
+)
+
+_OWASP_LLM_BY_ID: dict[str, OWASPLLMCatalogEntry] = {
+    entry.risk_id: entry for entry in (*OWASP_LLM_2025_CATALOG, *OWASP_LLM_2026_CATALOG)
+}
+
+
+def owasp_llm_name(risk_id: str) -> str:
+    """Return the official name for a 2025 or 2026 risk id."""
+    try:
+        return _OWASP_LLM_BY_ID[risk_id].name
+    except KeyError as exc:
+        raise KeyError(f"Unknown OWASP LLM risk id: {risk_id}") from exc
 
 
 # ------------------------------------------------------------------
@@ -123,13 +229,15 @@ class OWASPAuditRecord:
     documents_affected: int
     fields_redacted: list[str] = field(default_factory=list)
     injection_patterns_matched: list[str] = field(default_factory=list)
-    timestamp_utc: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp_utc: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
     def to_log_entry(self) -> str:
         """Serialize to JSON for SIEM / security audit storage."""
+        risk_value = getattr(self.risk_id, "value", self.risk_id)
+        edition = "2026" if str(risk_value).endswith(":2026") else "2025"
         return json.dumps(
             {
-                "framework": "OWASP_LLM_Top10_2025",
+                "framework": f"OWASP_LLM_Top10_{edition}",
                 "risk_id": self.risk_id,
                 "event": self.event_type,
                 "documents_affected": self.documents_affected,

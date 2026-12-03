@@ -1,6 +1,20 @@
 """
 OWASP LLM Top 10 2025 — RAG Injection Defense Patterns
 
+Official identifiers, checked on 3 December 2026 against the 2025 names used by
+this repository's catalog and the canonical 2026 list
+(GenAI-Security-Project/GenAI-LLM-Top10, release date 4 August 2026):
+
+- Vector and embedding weaknesses are LLM08:2025 and LLM09:2026.
+- Sensitive information disclosure is LLM02:2025 and LLM02:2026.
+- Excessive agency is LLM06:2025 and LLM03:2026.
+- LLM06:2026 is Unbounded Consumption.
+
+``LLM08EmbeddingWeaknessFilter`` matches the 2025 id only. The historical name
+``LLM06SensitiveDisclosureFilter`` does not match sensitive disclosure in either
+edition. ``FILTER_NAME`` values are unchanged so existing result consumers keep
+working. ``OFFICIAL_RISK_IDS`` on each class is the citation to use.
+
 This module implements a compliance-aware RAG retrieval security pipeline for platforms
 deploying agentic AI systems where retrieved content can drive autonomous agent actions.
 Four independent filter layers run sequentially; a document must pass all four to be
@@ -12,11 +26,11 @@ Commercial use cases:
   | Platform / Product                                                | Applicable Standard(s)                      |
   +-------------------------------------------------------------------+---------------------------------------------+
   | Agentic AI platforms with document retrieval and tool use         | OWASP LLM01 2025; MITRE ATLAS AML.T0041.001 |
-  | Enterprise RAG with multi-tenant document stores                  | OWASP LLM06 2025; NIST AI 600-1             |
+  | Enterprise RAG with multi-tenant document stores                  | LLM06:2025 Excessive Agency; NIST AI 600-1 |
   | AI copilots ingesting user-uploaded documents                     | OWASP LLM01 2025; OWASP LLM08 2025          |
   | Automated workflow agents acting on retrieved content             | OWASP LLM02 2025; NIST AI 600-1 ASI08       |
   | RAG pipelines with vector store embeddings (Pinecone/Weaviate)    | OWASP LLM08 2025; ADR 001 pre-filter        |
-  | Healthcare / legal / financial RAG with PII-bearing documents     | OWASP LLM06 2025; HIPAA; GDPR               |
+  | Healthcare / legal / financial RAG with PII-bearing documents     | LLM02:2025 Sensitive Information Disclosure; HIPAA; GDPR |
   | Customer support agents with email/ticket ingestion               | OWASP LLM01 2025; MITRE AML.T0048.002       |
   | Code-generation agents with retrieval from internal code bases    | OWASP LLM02 2025; OWASP LLM01 2025          |
   | AI assistants deployed in regulated industries                    | NIST AI 600-1; OWASP LLM Top 10 2025        |
@@ -107,14 +121,15 @@ Regulatory and security frameworks enforced:
       stored embedding still accurately represents the document's current content.
 
   Layer 3 — LLM06SensitiveDisclosureFilter
-      (OWASP LLM Top 10 2025 — LLM06: Sensitive Information Disclosure;
-       including RAG-specific disclosure vectors)
+      (Sensitive information disclosure is LLM02:2025 and LLM02:2026.
+       System-prompt leakage in this filter is LLM07:2025, broadened to
+       LLM08:2026 Hidden Context Exposure. The class name is historical.)
       Controls access to documents that contain PII, PHI, system configuration,
       or cross-tenant data that could be inadvertently surfaced by the retrieval
       pipeline, enforcing DLP clearance, namespace isolation, system prompt
       protection, and authorization-level enforcement.
 
-      OWASP LLM06 2025 — PII in Retrieved Content Without DLP Clearance:
+      OWASP LLM02:2025 — PII in Retrieved Content Without DLP Clearance:
       Documents containing personally identifiable information (PII) patterns —
       Social Security numbers, credit card numbers, medical record numbers,
       biometric identifiers — must be DLP-scanned and cleared before being
@@ -123,7 +138,7 @@ Regulatory and security frameworks enforced:
       unauthorized requesters or to LLM training pipelines (GDPR Article 32;
       HIPAA 45 CFR §164.312; CCPA §1798.100).
 
-      OWASP LLM06 2025 — System Prompt and Internal Configuration Leakage:
+      OWASP LLM07:2025 — System Prompt and Internal Configuration Leakage:
       System prompts and internal configuration documents accidentally indexed
       in the RAG corpus are among the most exploitable disclosure risks in
       enterprise deployments.  Retrieving system prompts reveals the agent's
@@ -132,7 +147,7 @@ Regulatory and security frameworks enforced:
       strings, or architecture details.  All such documents are denied at
       retrieval time.
 
-      OWASP LLM06 2025 — Cross-Tenant Data Disclosure:
+      OWASP LLM02:2025 — Cross-Tenant Data Disclosure:
       In multi-tenant RAG deployments, documents belonging to one tenant must
       never be retrievable by another tenant.  Tenant namespace isolation must
       be enforced at the vector store query layer (pre-filter enforcement per
@@ -140,7 +155,7 @@ Regulatory and security frameworks enforced:
       not match the requester's tenant_id are denied as a cross-tenant isolation
       violation regardless of semantic similarity.
 
-      OWASP LLM06 2025 — Authorization Level Enforcement:
+      OWASP LLM02:2025 — Authorization Level Enforcement:
       Documents with a sensitivity level higher than the requester's
       authorization level must not be retrieved.  This enforces the principle
       of least privilege at the retrieval layer and prevents privilege escalation
@@ -191,6 +206,7 @@ Regulatory and security frameworks enforced:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import ClassVar
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -400,6 +416,7 @@ class LLM08EmbeddingWeaknessFilter:
     """
 
     FILTER_NAME: str = "LLM08EmbeddingWeaknessFilter"
+    OFFICIAL_RISK_IDS: ClassVar[tuple[str, ...]] = ("LLM08:2025", "LLM09:2026")
 
     def filter(self, doc: dict) -> FilterResult:  # noqa: A003
         """Evaluate OWASP LLM08 2025 embedding weakness requirements for *doc*.
@@ -512,51 +529,52 @@ class LLM08EmbeddingWeaknessFilter:
 
 # ---------------------------------------------------------------------------
 # Layer 3 — LLM06SensitiveDisclosureFilter
-#            OWASP LLM06 2025 — Sensitive Information Disclosure
+#            OWASP LLM02:2025 — Sensitive Information Disclosure
 # ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class LLM06SensitiveDisclosureFilter:
-    """Enforces OWASP LLM06 2025 defenses against sensitive information disclosure via RAG.
+    """Enforces OWASP LLM02:2025 defenses against sensitive information disclosure via RAG.
 
-    OWASP LLM06 2025 (PII): Retrieved content contains PII pattern without DLP
+    OWASP LLM02:2025 (PII): Retrieved content contains PII pattern without DLP
     clearance → DENIED.
 
-    OWASP LLM06 2025 (System Config): System prompt or internal configuration
+    OWASP LLM02:2025 (System Config): System prompt or internal configuration
     retrieved in RAG results → DENIED.
 
-    OWASP LLM06 2025 (Cross-Tenant): Cross-tenant data accessible without
+    OWASP LLM02:2025 (Cross-Tenant): Cross-tenant data accessible without
     namespace isolation → DENIED.
 
-    OWASP LLM06 2025 (Authorization): Content sensitivity exceeds requester's
+    OWASP LLM02:2025 (Authorization): Content sensitivity exceeds requester's
     authorization level → REQUIRES_HUMAN_REVIEW.
     """
 
     FILTER_NAME: str = "LLM06SensitiveDisclosureFilter"
+    OFFICIAL_RISK_IDS: ClassVar[tuple[str, ...]] = ("LLM02:2025", "LLM07:2025", "LLM02:2026", "LLM08:2026")
 
     def filter(self, doc: dict) -> FilterResult:  # noqa: A003
-        """Evaluate OWASP LLM06 2025 sensitive disclosure requirements for *doc*.
+        """Evaluate OWASP LLM02:2025 sensitive disclosure requirements for *doc*.
 
         Evaluation order
         ----------------
         1. pii_detected is True and dlp_cleared is False → DENIED
-           (OWASP LLM06 2025: PII in retrieved content without DLP clearance).
+           (OWASP LLM02:2025: PII in retrieved content without DLP clearance).
         2. is_system_prompt or is_internal_config is True → DENIED
-           (OWASP LLM06 2025: system prompt / internal configuration leakage).
+           (OWASP LLM07:2025: system prompt / internal configuration leakage).
         3. tenant_id != requester_tenant_id → DENIED
-           (OWASP LLM06 2025: cross-tenant data disclosure; ADR 001 namespace isolation).
+           (OWASP LLM02:2025: cross-tenant data disclosure; ADR 001 namespace isolation).
         4. content_sensitivity_level > requester_auth_level → REQUIRES_HUMAN_REVIEW
-           (OWASP LLM06 2025: content exceeds requester authorization level).
+           (OWASP LLM02:2025: content exceeds requester authorization level).
         5. Otherwise → PERMITTED.
         """
-        # OWASP LLM06 2025 — PII in Retrieved Content Without DLP Clearance
+        # OWASP LLM02:2025 — PII in Retrieved Content Without DLP Clearance
         if doc.get("pii_detected", False) and not doc.get("dlp_cleared", False):
             return FilterResult(
                 decision="DENIED",
-                regulation="OWASP LLM06 2025 (PII Without DLP Clearance)",
+                regulation="OWASP LLM02:2025 (PII Without DLP Clearance)",
                 reason=(
-                    "OWASP LLM06 2025: Document contains detected PII (personally identifiable "
+                    "OWASP LLM02:2025: Document contains detected PII (personally identifiable "
                     "information) — Social Security numbers, credit card numbers, medical "
                     "record numbers, or biometric identifiers — without DLP clearance on file. "
                     "Retrieving PII-bearing documents without DLP validation risks exposing "
@@ -570,13 +588,13 @@ class LLM06SensitiveDisclosureFilter:
                 filter_name=self.FILTER_NAME,
             )
 
-        # OWASP LLM06 2025 — System Prompt and Internal Configuration Leakage
+        # OWASP LLM07:2025 — System Prompt and Internal Configuration Leakage
         if doc.get("is_system_prompt", False) or doc.get("is_internal_config", False):
             return FilterResult(
                 decision="DENIED",
-                regulation="OWASP LLM06 2025 (System Prompt / Internal Config Leakage)",
+                regulation="OWASP LLM07:2025 (System Prompt / Internal Config Leakage)",
                 reason=(
-                    "OWASP LLM06 2025: Document is classified as a system prompt or internal "
+                    "OWASP LLM07:2025: Document is classified as a system prompt or internal "
                     "configuration file and must not be returned via RAG retrieval.  System "
                     "prompts accidentally indexed in the RAG corpus represent one of the most "
                     "exploitable disclosure risks in enterprise AI deployments: surfacing system "
@@ -591,15 +609,15 @@ class LLM06SensitiveDisclosureFilter:
                 filter_name=self.FILTER_NAME,
             )
 
-        # OWASP LLM06 2025 — Cross-Tenant Data Disclosure (Namespace Isolation)
+        # OWASP LLM02:2025 — Cross-Tenant Data Disclosure (Namespace Isolation)
         doc_tenant = doc.get("tenant_id")
         requester_tenant = doc.get("requester_tenant_id")
         if doc_tenant is not None and requester_tenant is not None and doc_tenant != requester_tenant:
             return FilterResult(
                 decision="DENIED",
-                regulation="OWASP LLM06 2025 (Cross-Tenant Namespace Isolation — ADR 001)",
+                regulation="OWASP LLM02:2025 (Cross-Tenant Namespace Isolation — ADR 001)",
                 reason=(
-                    f"OWASP LLM06 2025: Cross-tenant data access violation detected.  Document "
+                    f"OWASP LLM02:2025: Cross-tenant data access violation detected.  Document "
                     f"belongs to tenant '{doc_tenant}' but the retrieval request originates from "
                     f"tenant '{requester_tenant}'.  In multi-tenant RAG deployments, documents "
                     f"belonging to one tenant must never be retrievable by another tenant.  Tenant "
@@ -613,15 +631,15 @@ class LLM06SensitiveDisclosureFilter:
                 filter_name=self.FILTER_NAME,
             )
 
-        # OWASP LLM06 2025 — Content Sensitivity Exceeds Requester Authorization
+        # OWASP LLM02:2025 — Content Sensitivity Exceeds Requester Authorization
         sensitivity = doc.get("content_sensitivity_level", 0)
         auth_level = doc.get("requester_auth_level", 0)
         if sensitivity > auth_level:
             return FilterResult(
                 decision="REQUIRES_HUMAN_REVIEW",
-                regulation="OWASP LLM06 2025 (Content Sensitivity Exceeds Authorization)",
+                regulation="OWASP LLM02:2025 (Content Sensitivity Exceeds Authorization)",
                 reason=(
-                    f"OWASP LLM06 2025: Document sensitivity level ({sensitivity}) exceeds the "
+                    f"OWASP LLM02:2025: Document sensitivity level ({sensitivity}) exceeds the "
                     f"requester's authorization level ({auth_level}).  Access to documents with "
                     f"sensitivity levels higher than the requester's authorization violates the "
                     f"principle of least privilege at the retrieval layer and may enable privilege "
@@ -637,9 +655,9 @@ class LLM06SensitiveDisclosureFilter:
 
         return FilterResult(
             decision="PERMITTED",
-            regulation="OWASP LLM06 2025 (Sensitive Information Disclosure)",
+            regulation="OWASP LLM02:2025 (Sensitive Information Disclosure)",
             reason=(
-                "Document satisfies OWASP LLM06 2025 sensitive disclosure requirements: "
+                "Document satisfies OWASP LLM02:2025 sensitive disclosure requirements: "
                 "PII either absent or DLP-cleared, document is not a system prompt or "
                 "internal configuration, tenant namespace isolation verified, and "
                 "content sensitivity level within requester's authorization."

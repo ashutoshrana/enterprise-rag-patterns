@@ -152,3 +152,31 @@ Validate the complete model input with out-of-scope canary records, including
 malformed metadata and duplicate text with different identities. Store filters,
 policy tests, and audit callbacks each demonstrate a specific boundary; none
 alone establish a FERPA-compliant deployment.
+
+## EU AI Act Article 12 dates are not FERPA retention
+
+FERPA §99.32, where it applies, keeps the disclosure record for as long as the
+education records are maintained. That period is not an EU AI Act retention
+period, and this note does not turn one into the other.
+
+Article 12 of Regulation (EU) 2024/1689 is the logging-capability requirement
+in Chapter III, Section 2. It does not say how long to keep the logs.
+Regulation (EU) 2026/1744, in force 27 July 2026, changed when Chapter III,
+Sections 1, 2 and 3 apply. Status as of 3 December 2026:
+
+| System class | Date | What the date is |
+|---|---|---|
+| High-risk under Article 6(2) and Annex III | 2 December 2027 | Chapter III, Sections 1–3, including Article 12, begin to apply |
+| High-risk under Article 6(1) and Annex I | 2 August 2028 | Same Chapter III sections begin to apply |
+| High-risk systems intended for public authorities and already placed on the market or put into service | 2 August 2030 | Transitional deadline in amended Article 111(2), not the Annex III start date |
+
+`article_12_applies_from` in
+[`eu_ai_act.py`](../src/enterprise_rag_patterns/regulations/eu_ai_act.py)
+returns those dates. The caller still has to decide which class a system is in.
+The function does not store logs.
+
+Once Article 12 applies, retention length comes from Article 19 (providers) and
+Article 26 (deployers) of Regulation 2024/1689: a period appropriate to the
+intended purpose, and at least six months, unless other Union or national law
+says otherwise. The text of Regulation 2026/1744 reviewed for this note does
+not replace Article 19 or Article 26. The library does not enforce that period.

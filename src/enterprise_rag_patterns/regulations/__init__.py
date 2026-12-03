@@ -26,7 +26,7 @@ IT audit / security frameworks:
 
 AI / technology governance:
 - ``nist_ai_rmf`` — NIST AI RMF 1.0 + AI 600-1 GenAI Profile risk assessment.
-- ``owasp_llm``   — OWASP LLM Top 10 (2025): LLM01 prompt injection, LLM02 PII disclosure.
+- ``owasp_llm``   — OWASP LLM Top 10 2025 identifiers plus the 2026 catalog.
 
 Cross-industry applicability
 -----------------------------
@@ -49,8 +49,13 @@ from .eu_ai_act import (
     SYSTEM_AI_DISCLOSURE,
     AnnexIIICategory,
     EUAIActAuditLogger,
+    EUAIActObligation,
     EUAIActRetrievalRecord,
     EUAIActRiskTier,
+    HighRiskSystemClass,
+    ObligationTiming,
+    article_12_applies_from,
+    article_12_obligations,
     classify_annex_iii_risk,
 )
 from .gdpr import ErasureAuditRecord, ErasureRequest, GDPRRAGPolicy
@@ -65,10 +70,17 @@ from .nist_ai_rmf import (
     AIRMFRiskLevel,
 )
 from .owasp_llm import (
+    OWASP_LLM_2025_CATALOG,
+    OWASP_LLM_2026_CATALOG,
+    OWASP_LLM_CROSSWALK,
     OWASPAuditRecord,
+    OWASPLLM2026Risk,
+    OWASPLLMCatalogEntry,
+    OWASPLLMCrosswalk,
     OWASPLLMRisk,
     OWASPPromptInjectionScanner,
     OWASPSensitiveDisclosureFilter,
+    owasp_llm_name,
 )
 from .pci_dss import PCIAccessScope, PCIAuditRecord, PCIContextPolicy, PCIDataCategory
 from .soc2 import (
@@ -82,8 +94,13 @@ __all__ = [
     # EU AI Act
     "EUAIActRiskTier",
     "AnnexIIICategory",
+    "HighRiskSystemClass",
+    "ObligationTiming",
+    "EUAIActObligation",
     "EUAIActRetrievalRecord",
     "EUAIActAuditLogger",
+    "article_12_obligations",
+    "article_12_applies_from",
     "classify_annex_iii_risk",
     "SYSTEM_AI_DISCLOSURE",
     # GDPR
@@ -114,6 +131,13 @@ __all__ = [
     "AIRMFRAGPolicy",
     # OWASP LLM Top 10
     "OWASPLLMRisk",
+    "OWASPLLM2026Risk",
+    "OWASPLLMCatalogEntry",
+    "OWASPLLMCrosswalk",
+    "OWASP_LLM_2025_CATALOG",
+    "OWASP_LLM_2026_CATALOG",
+    "OWASP_LLM_CROSSWALK",
+    "owasp_llm_name",
     "OWASPAuditRecord",
     "OWASPSensitiveDisclosureFilter",
     "OWASPPromptInjectionScanner",

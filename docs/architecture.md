@@ -113,7 +113,7 @@ Every retrieval event produces structured audit records:
    callables — wire to your SIEM, database, or append-only log.
 
 4. **No hard framework dependencies**: All framework integrations
-   (LangChain, LlamaIndex, Haystack, CrewAI, MAF) use lazy imports. The
+   (LangChain, LlamaIndex, Haystack, and the optional MAF extra) use lazy imports. The
    core compliance modules have zero runtime dependencies.
 
 5. **Regulation-portable**: Each regulation module uses the same `filter +

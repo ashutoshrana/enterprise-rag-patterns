@@ -12,11 +12,11 @@ Available integrations
 - ``FERPANodePostprocessor``         — LlamaIndex 0.10+ ``BaseNodePostprocessor``
 - ``FERPAWorkflowStep``              — LlamaIndex 0.12+ ``Workflow`` step (event-driven)
 - ``FERPAFilterEvent``               — LlamaIndex Workflow event type
-- ``FERPAHaystackFilter``            — Haystack 2.x ``@component``
+- ``FERPAHaystackFilter``            — Haystack 2.20+ and 3.x ``@component``
 - ``FERPAComplianceCallbackHandler`` — LangChain callback handler (duck-typed)
 - ``FERPAFilterRunnable``            — LangChain LCEL Runnable step
 - ``make_ferpa_chain``               — LangChain LCEL chain factory
-- ``FERPAAgentMiddleware``           — Microsoft Agent Framework (MAF) middleware
+- ``FERPAAgentMiddleware``           — Microsoft Agent Framework retrieval middleware (``[maf]``)
 """
 
 from .dspy import FERPADSPyRetriever, HIPAADSPyRetriever

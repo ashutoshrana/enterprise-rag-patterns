@@ -1,15 +1,37 @@
 """
 eu_ai_act.py — EU AI Act Article 12 tamper-evident audit log for high-risk RAG systems.
 
-The EU AI Act (Regulation 2024/1689, effective August 2026 for high-risk systems)
-imposes strict logging and transparency requirements on AI systems in regulated
-sectors.  Education AI that makes or assists decisions about students falls under
-**Annex III §3** (high-risk), which includes:
+The EU AI Act (Regulation (EU) 2024/1689) imposes logging and transparency
+requirements on high-risk AI systems. Education AI that makes or assists
+decisions about students falls under **Annex III §3** (high-risk), which includes:
 
 - Academic assessment and learning outcome prediction systems
 - Admission and scholarship decision-support tools
 - Systems used by educational institutions to monitor, evaluate, or personalise
   learning for individual students
+
+Application dates (status as of 3 December 2026)
+------------------------------------------------
+Regulation (EU) 2026/1744, in force 27 July 2026, amended Article 113.
+Chapter III, Sections 1, 2 and 3 — including Article 12 logging — apply from:
+
+- **2 December 2027** for systems that are high-risk under Article 6(2) and Annex III
+- **2 August 2028** for systems that are high-risk under Article 6(1) and Annex I
+
+Providers and deployers of high-risk systems intended for public authorities
+that were placed on the market or put into service before that Chapter III date
+must take the necessary steps by **2 August 2030** (amended Article 111(2)).
+That date is a transitional compliance deadline, not the Annex III application date.
+
+Article 12 requires logging capability. It does not set the retention period.
+Once the obligation applies, Article 19 (providers) and Article 26 (deployers)
+of Regulation 2024/1689 require logs to be kept for a period appropriate to the
+intended purpose, and at least six months, unless other Union or national law
+provides otherwise. The reviewed text of Regulation 2026/1744 does not replace
+Article 19 or Article 26.
+
+``article_12_applies_from`` reports these dates. It does not decide which class
+a deployment belongs to, and it does not store logs.
 
 Article 12 requirements implemented here
 -----------------------------------------
@@ -80,7 +102,7 @@ import json
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, date, datetime
 from enum import Enum
 from typing import Any
 
@@ -131,6 +153,76 @@ class AnnexIIICategory(str, Enum):
     LAW_ENFORCEMENT = "annex_iii_6"  # §6
     MIGRATION_ASYLUM = "annex_iii_7"  # §7
     JUSTICE_DEMOCRATIC_PROCESSES = "annex_iii_8"  # §8
+
+
+class HighRiskSystemClass(str, Enum):
+    """High-risk routes whose Chapter III dates differ after the AI Omnibus."""
+
+    ANNEX_III = "annex_iii"
+    ANNEX_I = "annex_i"
+    PUBLIC_AUTHORITY_TRANSITIONAL = "public_authority_transitional"
+
+
+class ObligationTiming(str, Enum):
+    """Whether a date starts the obligation or ends a transitional period."""
+
+    APPLICATION = "application"
+    TRANSITIONAL_COMPLIANCE = "transitional_compliance"
+
+
+@dataclass(frozen=True)
+class EUAIActObligation:
+    """One dated logging obligation. Status as of 3 December 2026."""
+
+    obligation_id: str
+    system_class: HighRiskSystemClass
+    applies_from: date
+    timing: ObligationTiming
+    citation: str
+
+
+_ARTICLE_12_OBLIGATIONS: tuple[EUAIActObligation, ...] = (
+    EUAIActObligation(
+        obligation_id="article_12",
+        system_class=HighRiskSystemClass.ANNEX_III,
+        applies_from=date(2027, 12, 2),
+        timing=ObligationTiming.APPLICATION,
+        citation="Regulation (EU) 2026/1744 amending Article 113; Article 6(2) and Annex III",
+    ),
+    EUAIActObligation(
+        obligation_id="article_12",
+        system_class=HighRiskSystemClass.ANNEX_I,
+        applies_from=date(2028, 8, 2),
+        timing=ObligationTiming.APPLICATION,
+        citation="Regulation (EU) 2026/1744 amending Article 113; Article 6(1) and Annex I",
+    ),
+    EUAIActObligation(
+        obligation_id="article_12",
+        system_class=HighRiskSystemClass.PUBLIC_AUTHORITY_TRANSITIONAL,
+        applies_from=date(2030, 8, 2),
+        timing=ObligationTiming.TRANSITIONAL_COMPLIANCE,
+        citation="Regulation (EU) 2026/1744 amending Article 111(2)",
+    ),
+)
+
+
+def article_12_obligations() -> tuple[EUAIActObligation, ...]:
+    """Return Article 12 dates by system class. Status as of 3 December 2026."""
+    return _ARTICLE_12_OBLIGATIONS
+
+
+def article_12_applies_from(system_class: HighRiskSystemClass) -> date:
+    """Return the Article 12 application or transitional date for *system_class*.
+
+    Annex III and Annex I values are the dates Chapter III, Sections 1–3 begin
+    to apply. The public-authority value is the Article 111(2) deadline for
+    systems already placed on the market or put into service, not a second
+    application date for new Annex III systems.
+    """
+    for obligation in _ARTICLE_12_OBLIGATIONS:
+        if obligation.system_class is system_class or obligation.system_class == system_class:
+            return obligation.applies_from
+    raise ValueError(f"Unknown high-risk system class: {system_class!r}")
 
 
 # ---------------------------------------------------------------------------
@@ -376,7 +468,7 @@ class EUAIActAuditLogger:
 
         record = EUAIActRetrievalRecord(
             record_id=str(uuid.uuid4()),
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
             system_id=self._system_id,
             risk_tier=self._risk_tier,
             actor_id=actor_id,

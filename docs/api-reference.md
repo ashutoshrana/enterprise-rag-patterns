@@ -223,10 +223,11 @@ from enterprise_rag_patterns.regulations.gdpr import GDPRContextPolicy, GDPRLega
 from enterprise_rag_patterns.regulations.owasp_llm import OWASPLLMScanner
 ```
 
-Scans retrieved documents for OWASP LLM Top 10 (2025) indicators:
-- LLM01: Prompt injection patterns
-- LLM02: Insecure output (PII/credential leakage)
-- LLM06: Sensitive information disclosure
+Scans retrieved documents for OWASP LLM indicators. The 2025 ids are:
+- LLM01:2025 Prompt Injection
+- LLM02:2025 Sensitive Information Disclosure
+LLM06:2025 is Excessive Agency. LLM08:2025 is Vector and Embedding Weaknesses.
+The 2026 catalog lives beside those ids; do not reuse a number across editions.
 
 ### NIST AI RMF — `enterprise_rag_patterns.regulations.nist_ai_rmf`
 
@@ -245,7 +246,8 @@ Enforces NIST AI RMF 1.0 + AI 600-1 GenAI Profile risk assessment controls.
 | `vector_stores.pinecone_adapter` | `PineconeComplianceFilter` | `[pinecone]` |
 | `vector_stores.weaviate_adapter` | `WeaviateComplianceFilter` | `[weaviate]` |
 | `vector_stores.qdrant_adapter` | `QdrantComplianceFilter` | `[qdrant]` |
-| `vector_stores.chroma_adapter` | `ChromaComplianceFilter` | `[chromadb]` |
+| `vector_stores.chroma_adapter` | `ChromaComplianceFilter` | Security quarantined; no install extra |
+| `vector_stores.pgvector_adapter` | `PGVectorComplianceFilter` | No extra; SQL and SQLAlchemy expressions |
 
 All adapters implement a common interface:
 

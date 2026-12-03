@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import date
 
 from enterprise_rag_patterns.regulations.eu_ai_act import (
     SYSTEM_AI_DISCLOSURE,
@@ -11,6 +12,10 @@ from enterprise_rag_patterns.regulations.eu_ai_act import (
     EUAIActAuditLogger,
     EUAIActRetrievalRecord,
     EUAIActRiskTier,
+    HighRiskSystemClass,
+    ObligationTiming,
+    article_12_applies_from,
+    article_12_obligations,
     classify_annex_iii_risk,
 )
 
@@ -49,6 +54,22 @@ class TestEUAIActRiskTier:
 
     def test_str_enum(self) -> None:
         assert str(EUAIActRiskTier.HIGH_RISK) == "EUAIActRiskTier.HIGH_RISK"
+
+
+class TestArticle12Dates:
+    def test_annex_iii_and_annex_i_dates_differ(self) -> None:
+        obligations = {item.system_class: item for item in article_12_obligations()}
+        annex_iii = obligations[HighRiskSystemClass.ANNEX_III]
+        annex_i = obligations[HighRiskSystemClass.ANNEX_I]
+        public = obligations[HighRiskSystemClass.PUBLIC_AUTHORITY_TRANSITIONAL]
+        assert annex_iii.applies_from == date(2027, 12, 2)
+        assert annex_iii.timing is ObligationTiming.APPLICATION
+        assert annex_i.applies_from == date(2028, 8, 2)
+        assert annex_i.timing is ObligationTiming.APPLICATION
+        assert public.applies_from == date(2030, 8, 2)
+        assert public.timing is ObligationTiming.TRANSITIONAL_COMPLIANCE
+        assert article_12_applies_from(HighRiskSystemClass.ANNEX_III) == date(2027, 12, 2)
+        assert "August 2026" not in article_12_applies_from.__doc__  # type: ignore[operator]
 
 
 # ===========================================================================
@@ -134,7 +155,7 @@ class TestLogRetrievalEvent:
 
         record = _make_logger().log_retrieval_event(_QUERY, _DOCS_STR)
         assert record.timestamp.tzinfo is not None
-        assert record.timestamp.tzinfo == datetime.timezone.utc
+        assert record.timestamp.tzinfo == datetime.UTC
 
     def test_record_id_is_uuid(self) -> None:
         import uuid

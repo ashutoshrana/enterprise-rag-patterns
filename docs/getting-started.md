@@ -14,12 +14,13 @@ For framework integrations, add the relevant extra:
 
 ```bash
 pip install 'enterprise-rag-patterns[langchain]'    # LangChain / LCEL
-pip install 'enterprise-rag-patterns[haystack]'     # Haystack 2.x
+pip install 'enterprise-rag-patterns[haystack]'     # Haystack 2.20+; 3.5.0 is the qualified current line
 pip install 'enterprise-rag-patterns[llama-index]'  # LlamaIndex
+pip install 'enterprise-rag-patterns[maf]'          # Microsoft Agent Framework retrieval middleware
 pip install 'enterprise-rag-patterns[pinecone]'     # Pinecone vector store
-pip install 'enterprise-rag-patterns[chromadb]'     # ChromaDB vector store
 pip install 'enterprise-rag-patterns[qdrant]'       # Qdrant vector store
 pip install 'enterprise-rag-patterns[weaviate]'     # Weaviate vector store
+# DSPy and ChromaDB extras are security quarantined and are not installed by these commands.
 ```
 
 Or install `ferpa-haystack` for the standalone Haystack component:

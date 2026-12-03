@@ -6,7 +6,7 @@ Verifies erasure request tracking and GDPR-layer RAG compliance patterns.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -22,7 +22,7 @@ def erasure_request() -> ErasureRequest:
     return ErasureRequest(
         subject_id="user-42",
         request_id="req-001",
-        requested_at=datetime(2026, 4, 11, 12, 0, 0, tzinfo=timezone.utc),
+        requested_at=datetime(2026, 4, 11, 12, 0, 0, tzinfo=UTC),
     )
 
 

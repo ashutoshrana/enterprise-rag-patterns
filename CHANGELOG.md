@@ -6,6 +6,25 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased]
+
+Source changes below are not a release. The package version remains 0.49.0 and
+nothing in this entry is published to PyPI.
+
+### Changed
+
+- Require Python 3.11 or newer. Python 3.10 reached end of life on 1 October 2026, and the qualified Haystack, LangChain Core, LlamaIndex Core, and Microsoft Agent Framework lines all require 3.11. The 3.10 classifier, Ruff target, mypy target, and CI cell are removed.
+- Qualify Haystack 3.5.0 as the primary native line while keeping Haystack 2.20.0 as the tested floor. Document the deserialization allowlist and reject a fresh-process load that omits it on Haystack 3.
+- Pin the native CI snapshots to LangChain Core 1.9.0, Haystack 3.5.0, LlamaIndex Core 0.14.26, and agent-framework-core 1.26.0. Minimum cells stay at LangChain Core 1.3.3, Haystack 2.20.0, and LlamaIndex Core 0.13.0.
+- Add the OWASP LLM Top 10 2026 catalog and crosswalk. Keep `OWASPLLMRisk` values on the 2025 ids. Correct the module text that called excessive agency LLM08 and excessive autonomy LLM06.
+- Record EU AI Act Article 12 dates from Regulation (EU) 2026/1744: Annex III from 2 December 2027, Annex I from 2 August 2028, and the public-authority transitional deadline of 2 August 2030.
+- Refresh `ECOSYSTEM.md` and `ROADMAP.md` so they match the source tree, install extras, and quarantines.
+
+### Added
+
+- `[maf]` extra for `agent-framework-core>=1.26.0`, and `FERPAAgentMiddleware.as_native()` function middleware that filters retrieval results. The extra is not part of `[all]`. The legacy `on_message` hook remains.
+- LlamaIndex workflow test covering 0.13 and the 0.14 removal of `Workflow.send_event`, `stream_events`, and `add_workflows`.
+
 ## [0.49.0] — 2026-11-02
 
 ### Fixed

@@ -68,7 +68,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
@@ -166,7 +166,7 @@ class HIPAAAuditRecord:
     documents_retrieved: int
     documents_blocked: int
     phi_categories_accessed: list[str]
-    timestamp_utc: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp_utc: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     session_id: str = ""
     regulation_citation: str = "HIPAA 45 CFR § 164.312(b)"
 
