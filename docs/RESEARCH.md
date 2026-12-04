@@ -51,4 +51,4 @@ python3.12 -m venv .venv
 HAYSTACK_TELEMETRY_ENABLED=false .venv/bin/pytest integration_tests tests/test_owasp_editions.py tests/test_haystack_agent_hook.py
 ```
 
-Package version in this checkout remains 0.49.0. This note does not publish a release.
+This research note was recorded for release 0.50.0.

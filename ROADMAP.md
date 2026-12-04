@@ -1,8 +1,8 @@
 # Public Roadmap
 
-This page describes the library as it exists in source. The published package
-version in `pyproject.toml` is still 0.49.0; the notes below include unreleased
-source changes and are not a release announcement.
+This page describes the library as it exists in source. The package version in
+`pyproject.toml` is 0.50.0, released 2026-12-04; the notes below describe the
+source tree at that release and are not a delivery schedule.
 
 ## What ships
 

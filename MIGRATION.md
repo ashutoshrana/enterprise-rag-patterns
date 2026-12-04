@@ -1,6 +1,6 @@
-# Unreleased source (package version still 0.49.0)
+# Migrating to 0.50.0
 
-This checkout requires Python 3.11+. Python 3.10 is end of life as of 1 October 2026 and is no longer a supported interpreter for the core package. The paragraphs below that mention Python 3.10 describe the published 0.48.0 and 0.49.0 releases, not this checkout.
+Version 0.50.0 requires Python 3.11+. Python 3.10 is end of life as of 1 October 2026 and is no longer a supported interpreter for the core package. The paragraphs below that mention Python 3.10 describe the published 0.48.0 and 0.49.0 releases, not 0.50.0.
 
 Haystack 3.5.0 is the primary qualified line. Haystack 2.20.0 remains the minimum version exercised by the native CI cell. On Haystack 3, `Pipeline.loads` / `load` / `from_dict` reject this component unless `enterprise_rag_patterns.integrations._haystack_component` is allowlisted (`allowed_modules`, `allow_deserialization_module`, or `HAYSTACK_DESERIALIZATION_ALLOWLIST`). Allow every other custom component in the same serialized pipeline. The component does not acquire external resources and does not implement `warm_up`.
 
@@ -14,7 +14,7 @@ OWASP identifiers are edition-specific. Keep stored `LLM06:2025` and `LLM08:2025
 
 ChromaDB and DSPy remain quarantined. chromadb 1.5.9 still publishes code-injection and authorization advisories. Restoration still requires a fresh 3.11 and 3.12 dependency audit with no ignored CVEs, plus native permit, deny, malformed-input, and bypass tests.
 
-# Strict retrieval authorization (unreleased)
+# Strict retrieval authorization (0.50.0)
 
 Private records must contain non-empty string student, institution, and category metadata. Missing, null, empty, or malformed values are denied. Existing valid scopes retain their category allowlists. This is an intentional breaking security change: repair ingestion metadata before upgrading; do not automatically classify missing metadata as public.
 

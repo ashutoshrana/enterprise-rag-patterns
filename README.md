@@ -83,18 +83,18 @@ User Query
 ## Installation
 
 ```bash
-pip install 'enterprise-rag-patterns>=0.49.0'
+pip install 'enterprise-rag-patterns>=0.50.0'
 ```
 
 With vector store or framework extras:
 
 ```bash
-pip install 'enterprise-rag-patterns[langchain]>=0.49.0'
-pip install 'enterprise-rag-patterns[haystack]>=0.49.0'
-pip install 'enterprise-rag-patterns[llama-index]>=0.49.0'
-pip install 'enterprise-rag-patterns[pinecone]>=0.49.0'
-pip install 'enterprise-rag-patterns[weaviate]>=0.49.0'
-pip install 'enterprise-rag-patterns[qdrant]>=0.49.0'
+pip install 'enterprise-rag-patterns[langchain]>=0.50.0'
+pip install 'enterprise-rag-patterns[haystack]>=0.50.0'
+pip install 'enterprise-rag-patterns[llama-index]>=0.50.0'
+pip install 'enterprise-rag-patterns[pinecone]>=0.50.0'
+pip install 'enterprise-rag-patterns[weaviate]>=0.50.0'
+pip install 'enterprise-rag-patterns[qdrant]>=0.50.0'
 ```
 
 ---
@@ -102,7 +102,7 @@ pip install 'enterprise-rag-patterns[qdrant]>=0.49.0'
 The `all` installation requires Python 3.11+ and excludes security-quarantined DSPy/ChromaDB. The Microsoft Agent Framework extra is optional and is not part of `[all]`. Use the release floor to prevent backtracking to an older package with different support/security contracts:
 
 ```bash
-pip install 'enterprise-rag-patterns[all]>=0.49.0'
+pip install 'enterprise-rag-patterns[all]>=0.50.0'
 ```
 
 **Python support:** Python 3.11+. Python 3.10 reached end of life on 1 October 2026 and is not a supported interpreter. See [migration notes](MIGRATION.md).
@@ -389,7 +389,7 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) and [GOVERNANCE.md](./GOVERNANCE.md). 
   author  = {Rana, Ashutosh},
   title   = {enterprise-rag-patterns: Cross-industry compliance patterns for RAG pipelines},
   year    = {2026},
-  version = {0.49.0},
+  version = {0.50.0},
   url     = {https://github.com/ashutoshrana/enterprise-rag-patterns},
   license = {MIT}
 }

@@ -8,8 +8,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Source changes below are not a release. The package version remains 0.49.0 and
-nothing in this entry is published to PyPI.
+## [0.50.0] — 2026-12-04
 
 ### Changed
 
