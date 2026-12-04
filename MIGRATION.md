@@ -1,3 +1,19 @@
+# Unreleased source (package version still 0.49.0)
+
+This checkout requires Python 3.11+. Python 3.10 is end of life as of 1 October 2026 and is no longer a supported interpreter for the core package. The paragraphs below that mention Python 3.10 describe the published 0.48.0 and 0.49.0 releases, not this checkout.
+
+Haystack 3.5.0 is the primary qualified line. Haystack 2.20.0 remains the minimum version exercised by the native CI cell. On Haystack 3, `Pipeline.loads` / `load` / `from_dict` reject this component unless `enterprise_rag_patterns.integrations._haystack_component` is allowlisted (`allowed_modules`, `allow_deserialization_module`, or `HAYSTACK_DESERIALIZATION_ALLOWLIST`). Allow every other custom component in the same serialized pipeline. The component does not acquire external resources and does not implement `warm_up`.
+
+The native CI snapshot is LangChain Core 1.9.0, Haystack 3.5.0, LlamaIndex Core 0.14.26, and agent-framework-core 1.26.0. LlamaIndex 0.14.26 removes `Workflow.send_event`, `Workflow.stream_events`, and `Workflow.add_workflows`. `FERPAWorkflowStep` does not call them. Host code should send events with `Context.send_event` and keep state on `ctx.store`.
+
+`[maf]` installs `agent-framework-core>=1.26.0` and is not part of `[all]`. Call `FERPAAgentMiddleware.as_native()` to obtain `FunctionMiddleware`. `on_message` remains the duck-typed hook. The unavailable distribution name `microsoft-agent-framework` is not a dependency.
+
+EU AI Act Article 12 logging capability, which sits in Chapter III Section 2, applies from 2 December 2027 for Annex III systems and from 2 August 2028 for Annex I systems (Regulation (EU) 2026/1744). The 2 August 2030 date is the transitional deadline for public-authority systems already placed on the market. See `article_12_applies_from`.
+
+OWASP identifiers are edition-specific. Keep stored `LLM06:2025` and `LLM08:2025` values. Do not read them as the 2026 numbers: excessive agency is `LLM03:2026`, and vector and embedding weaknesses are `LLM09:2026`.
+
+ChromaDB and DSPy remain quarantined. chromadb 1.5.9 still publishes code-injection and authorization advisories. Restoration still requires a fresh 3.11 and 3.12 dependency audit with no ignored CVEs, plus native permit, deny, malformed-input, and bypass tests.
+
 # Strict retrieval authorization (unreleased)
 
 Private records must contain non-empty string student, institution, and category metadata. Missing, null, empty, or malformed values are denied. Existing valid scopes retain their category allowlists. This is an intentional breaking security change: repair ingestion metadata before upgrading; do not automatically classify missing metadata as public.

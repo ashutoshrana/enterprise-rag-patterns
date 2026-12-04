@@ -1,6 +1,7 @@
 """Real retrieval and complete prompt boundaries; no provider calls or unit mocks."""
 
 import asyncio
+import subprocess
 import sys
 from pathlib import Path
 
@@ -212,3 +213,29 @@ assert "SECRET_" not in result["prompt"]
         capture_output=True,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_haystack_3_rejects_component_without_allowlist():
+    """Haystack 3 must refuse this component unless its module is allowlisted."""
+    from importlib.metadata import version
+
+    if int(version("haystack-ai").split(".", 1)[0]) < 3:
+        pytest.skip("Haystack 2 does not enforce a deserialization allowlist")
+    fixture = load_fixture()
+    store = InMemoryDocumentStore()
+    store.write_documents(documents_for(fixture, len(fixture["documents"])))
+    pipeline = pipeline_for(store, fixture["scope"], "gate")
+    code = """
+import sys
+from haystack import Pipeline
+pipeline = Pipeline.loads(sys.stdin.read())
+"""
+    denied = subprocess.run(
+        [sys.executable, "-c", code],
+        input=pipeline.dumps(),
+        text=True,
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+    )
+    assert denied.returncode != 0
+    assert "allowlist" in denied.stderr.lower()

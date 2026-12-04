@@ -1,9 +1,11 @@
 """
-integrations/haystack.py — Haystack 2.x component for FERPA-compliant document filtering.
+integrations/haystack.py — Haystack component for FERPA-compliant document filtering.
 
-Provides ``FERPAHaystackFilter``, a Haystack 2.x ``@component`` that filters
-a list of ``Document`` objects to only those matching the authorised student
-identity scope.
+Provides ``FERPAHaystackFilter``, a Haystack ``@component`` that filters a list
+of ``Document`` objects to only those matching the authorised student identity
+scope. The tested floor is Haystack 2.20.0. Haystack 3.x is the primary
+qualified line (haystack-ai 3.5.0). This component does not open clients or
+other external resources, so it has no ``warm_up`` step.
 
 The ``haystack`` package is imported lazily so this module can be imported
 without ``haystack-ai`` installed.  The ``@component`` decorator is applied
@@ -28,7 +30,7 @@ logger = logging.getLogger(__name__)
 
 class FERPAHaystackFilter:
     """
-    Haystack 2.x pipeline component that enforces FERPA document-level scoping.
+    Haystack pipeline component that enforces FERPA document-level scoping.
 
     Filters ``Document`` objects on ``document.meta["student_id"]`` and
     ``document.meta["institution_id"]``.  Optionally further restricts to
@@ -42,7 +44,18 @@ class FERPAHaystackFilter:
     at construction when Haystack is installed. This keeps
     the module importable without ``haystack-ai`` installed.
 
-    Usage (Haystack 2.x pipeline)::
+    Haystack 3 deserializes pipelines only from an allowlist
+    (``haystack``, ``haystack_integrations``, ``haystack_experimental``,
+    ``builtins``, ``typing``, and ``collections`` by default). Loading a saved
+    pipeline that contains this component requires the component module, for
+    example ``allowed_modules=["enterprise_rag_patterns.integrations._haystack_component"]``
+    on ``Pipeline.load`` / ``loads`` / ``from_dict``,
+    ``haystack.core.serialization.allow_deserialization_module(...)``, or
+    ``HAYSTACK_DESERIALIZATION_ALLOWLIST``. Allow every other custom component
+    in the same file. ``unsafe=True`` bypasses the check and is not the
+    supported setting.
+
+    Usage (Haystack pipeline)::
 
         from haystack import Pipeline
         from enterprise_rag_patterns.integrations.haystack import FERPAHaystackFilter
@@ -94,7 +107,7 @@ class FERPAHaystackFilter:
         """
         Filter *documents* to those matching the authorised FERPA scope.
 
-        This method conforms to the Haystack 2.x component ``run`` protocol:
+        This method conforms to the Haystack component ``run`` protocol:
         it accepts typed inputs and returns a dict of named outputs.
 
         Args:

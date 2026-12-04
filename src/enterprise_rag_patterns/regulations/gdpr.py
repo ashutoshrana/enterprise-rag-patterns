@@ -31,7 +31,7 @@ Implementation note:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 @dataclass(slots=True)
@@ -51,7 +51,7 @@ class ErasureRequest:
 
     subject_id: str
     request_id: str
-    requested_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    requested_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     regulation: str = "GDPR"
 
 
@@ -78,7 +78,7 @@ class ErasureAuditRecord:
     subject_id: str
     documents_removed: int
     index_rebuilt: bool
-    completed_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    completed_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     def to_log_entry(self) -> dict[str, object]:
         """

@@ -31,7 +31,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 
 
@@ -121,7 +121,7 @@ class AuditRecord:
     requesting_user_id: str
     categories_accessed: list[RecordCategory]
     disclosure_reason: DisclosureReason
-    access_timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    access_timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
     workflow_context: str = ""  # Brief description of the workflow or use case
     retrieval_query_hash: str = ""  # SHA-256 of the retrieval query (not the result) for audit traceability
 

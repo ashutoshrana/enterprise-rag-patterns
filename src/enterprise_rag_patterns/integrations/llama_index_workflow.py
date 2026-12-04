@@ -1,14 +1,15 @@
 """
-integrations/llama_index_workflow.py — LlamaIndex 0.12+ Workflow integration.
+integrations/llama_index_workflow.py — LlamaIndex Workflow integration.
 
-Provides ``FERPAWorkflowStep``, a LlamaIndex ``Step`` that enforces FERPA
+Provides ``FERPAWorkflowStep``, a callable step that enforces FERPA
 identity-scope filtering inside a LlamaIndex ``Workflow``.
 
-LlamaIndex 0.12+ uses an event-driven Workflow model (``@step`` decorator,
-``StartEvent`` / ``StopEvent`` / custom ``Event`` types). This module adds
-a typed ``FERPAFilterEvent`` that carries a ``StudentIdentityScope`` and a
-``FERPAWorkflowStep`` that intercepts ``NodeWithScore`` lists in the workflow
-before they enter the synthesis step.
+Qualified against llama-index-core 0.13.0 and 0.14.26. On 0.14.26,
+``Workflow`` no longer exposes ``send_event``, ``stream_events``,
+``add_workflows``, ``is_done``, or ``run_from``. ``Context.send_event`` and
+``Context.store`` remain. This module does not call the removed methods.
+A literal ``stepwise`` method was not present on ``Workflow`` in 0.13.0, so
+that part of the 0.14 migration note was not confirmed as an attribute name.
 
 Installation::
 
@@ -16,7 +17,7 @@ Installation::
 
 Usage::
 
-    from llama_index.core.workflow import Workflow, StartEvent, StopEvent
+    from llama_index.core.workflow import StartEvent, StopEvent, Workflow, step
     from enterprise_rag_patterns.integrations.llama_index_workflow import (
         FERPAWorkflowStep,
         FERPAFilterEvent,
@@ -29,18 +30,18 @@ Usage::
         authorized_categories={RecordCategory.ACADEMIC_RECORD},
     )
 
+    class Retrieved(StartEvent):
+        nodes: list
+
     class EnrollmentWorkflow(Workflow):
-        ferpa_step = FERPAWorkflowStep(scope=scope)
+        def __init__(self, **kwargs):
+            super().__init__(**kwargs)
+            self.ferpa_step = FERPAWorkflowStep(scope=scope)
 
         @step
-        async def retrieve(self, event: StartEvent) -> FERPAFilterEvent:
-            nodes = await retriever.aretrieve(event.query)
-            return FERPAFilterEvent(nodes=nodes)
-
-        @step
-        async def synthesize(self, event: StopEvent) -> StopEvent:
-            response = await synthesizer.asynthesize(event.query, nodes=event.nodes)
-            return StopEvent(result=str(response))
+        async def authorize(self, event: Retrieved) -> StopEvent:
+            filtered = await self.ferpa_step(FERPAFilterEvent(nodes=event.nodes))
+            return StopEvent(result=filtered.nodes)
 """
 
 from __future__ import annotations
@@ -59,7 +60,7 @@ logger = logging.getLogger(__name__)
 
 
 def _check_llama_index_available() -> None:
-    """Verify llama-index-core >=0.13 is installed."""
+    """Verify llama-index-core is installed."""
     try:
         import llama_index.core.workflow  # noqa: F401
     except ImportError as exc:

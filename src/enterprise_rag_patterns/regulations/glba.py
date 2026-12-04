@@ -87,7 +87,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
@@ -269,7 +269,7 @@ class GLBAAuditRecord:
     documents_blocked: int
     block_reasons: dict[str, int] = field(default_factory=dict)
     safeguards_controls: list[str] = field(default_factory=list)
-    timestamp_utc: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp_utc: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     session_id: str = ""
 
     def to_log_entry(self) -> str:

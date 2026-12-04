@@ -4,7 +4,10 @@
 >
 > **Audience:** Security architects, RAG platform engineers, AI governance teams
 >
-> **Reviewed:** 2026-11-01 against main commit `30e2eaf`; primary sources accessed on that date
+> **Reviewed:** 2026-12-03. The 2025 table is the edition already cited here.
+> The 2026 table follows the canonical list in
+> [GenAI-Security-Project/GenAI-LLM-Top10 `2026/README.md`](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md)
+> (release date 4 August 2026; the project page is dated 3 August 2026).
 
 ## 1. Retrieved content is an input boundary
 
@@ -34,8 +37,27 @@ identifies these relevant risks:
 | LLM06 | Excessive Agency | Tool permissions and approval requirements |
 | LLM08 | Vector and Embedding Weaknesses | Store access, metadata and embedding integrity |
 
-This is a mapping to the named edition, not a claim that it is the newest
-framework edition. Category numbers are not portable across editions.
+The [2026 edition](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)
+reordered several of those risks. Numbers are not portable. Use the id that
+includes the year.
+
+| Identifier (2026 edition) | Risk | 2025 id for the same topic |
+|---|---|---|
+| LLM01:2026 | Prompt Injection | LLM01:2025 |
+| LLM02:2026 | Sensitive Information Disclosure | LLM02:2025 |
+| LLM03:2026 | Excessive Agency | LLM06:2025 |
+| LLM06:2026 | Unbounded Consumption | LLM10:2025 |
+| LLM08:2026 | Hidden Context Exposure | Not the same entry as LLM07:2025 System Prompt Leakage; the 2026 text broadens it |
+| LLM09:2026 | Vector and Embedding Weaknesses | LLM08:2025 |
+| LLM10:2026 | Improper Output Handling | LLM05:2025 |
+
+`OWASPLLMRisk` still stores the 2025 strings. `OWASP_LLM_2026_CATALOG` and
+`OWASP_LLM_CROSSWALK` are the 2026 names. LLM08:2025 is vector and embedding
+weaknesses, not excessive agency. LLM06:2025 is excessive agency, not
+sensitive information disclosure.
+
+This is a mapping to the named editions, not a claim that either edition is
+implemented in full. Category numbers are not portable across editions.
 For adversary-technique mapping, use [MITRE's authoritative ATLAS data](https://github.com/mitre-atlas/atlas-data)
 and record the content version alongside the technique ID. A taxonomy entry
 does not establish that this library implements or validates its mitigations.

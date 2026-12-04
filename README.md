@@ -19,6 +19,8 @@ Use this package when you need framework-independent policy objects, multiple re
 
 **Limits:** your application must authenticate the caller, supply trustworthy authorization scopes and ingestion metadata, and route only filtered results into prompts. Public classification is an explicit trusted ingestion decision; missing private metadata is denied. These controls support access-policy implementation; installing the package does not establish legal compliance or secure an entire application.
 
+**Open source research:** the license is OSI-approved MIT, with no extra contributor agreement. What was checked on 3 December 2026, including sources and rejected claims, is in [docs/RESEARCH.md](docs/RESEARCH.md).
+
 ---
 
 ## The problem this solves
@@ -97,15 +99,15 @@ pip install 'enterprise-rag-patterns[qdrant]>=0.49.0'
 
 ---
 
-The `all` installation requires Python 3.11+ and excludes security-quarantined DSPy/ChromaDB and retired MAF. Use the release floor to prevent backtracking to an older package with different support/security contracts:
+The `all` installation requires Python 3.11+ and excludes security-quarantined DSPy/ChromaDB. The Microsoft Agent Framework extra is optional and is not part of `[all]`. Use the release floor to prevent backtracking to an older package with different support/security contracts:
 
 ```bash
 pip install 'enterprise-rag-patterns[all]>=0.49.0'
 ```
 
-**Python support:** core Python 3.10+; `llama-index` and `all` extras require Python 3.11+ for patched dependencies and reject Python 3.10 resolution. See [migration notes](MIGRATION.md) for the installation matrix.
+**Python support:** Python 3.11+. Python 3.10 reached end of life on 1 October 2026 and is not a supported interpreter. See [migration notes](MIGRATION.md).
 
-**Runtime qualification:** core Python 3.10 compatibility is separate from security maintenance and optional SDK coverage. For production, use a security-maintained Python release at its latest patch level (3.11+) within the qualified SDK matrix. Native SDK jobs qualify Python 3.11/3.12 separately from newer-interpreter core tests; see [CI configuration](.github/workflows/ci.yml).
+**Runtime qualification:** native SDK jobs on Python 3.11 and 3.12 pin LangChain Core 1.3.3/1.9.0, Haystack 2.20.0/3.5.0, LlamaIndex Core 0.13.0/0.14.26, and agent-framework-core 1.26.0. Haystack 3.5.0 is the primary qualified line. Newer-interpreter core tests do not by themselves extend that SDK matrix. See [CI configuration](.github/workflows/ci.yml).
 
 **Boundary upgrade:** omitted/None/empty category grants deny private categories; an intentional wildcard on the Haystack adapter or private vector selectors requires `unrestricted_categories=True`. Private vector selectors reject no-grant queries before backend access and do not provide a portable public-only store query; explicit public classification is handled by the final retrieval gate. Review [0.49.0 release notes](CHANGELOG.md#0490--2026-11-02) and [migration guidance](MIGRATION.md) before loading legacy pipelines or upgrading caller policy mappings.
 
@@ -238,7 +240,7 @@ For a standalone Haystack tutorial, see the sibling [ferpa-haystack example](htt
 
 **Agentic & Runtime Security (2025–2026 Standards)**
 
-| 49 | `49_owasp_llm_rag_security.py` | Agentic / RAG Security | OWASP LLM Top 10 2025 — LLM01PromptInjectionFilter (direct + indirect injection pattern matching + instruction override detection), LLM08EmbeddingWeaknessFilter (poisoned vector payload + tampered embedding source blocking), LLM06SensitiveDisclosureFilter (PII + credentials + classification markers DLP before retrieval context), RAGOutputValidationFilter (structured output integrity + hallucination marker + citation format validation before delivery) |
+| 49 | `49_owasp_llm_rag_security.py` | Agentic / RAG Security | OWASP LLM filters. Official ids: embedding weaknesses are LLM08:2025 and LLM09:2026; sensitive disclosure is LLM02 in both editions. The class name `LLM06SensitiveDisclosureFilter` is historical and is not the 2025 or 2026 id for that control. |
 | 50 | `50_rag_security_auditor.py` | Enterprise Security Audit | Holistic RAG security gap-analysis framework — RAGSystemConfig (27-field configuration snapshot), RAGSecurityAuditor (22 controls across 6 domains: Input Validation, Vector Store Security, Retrieval Controls, Output Security, Action Gating, Observability), RAGAuditReport (scored 0–100, CSA ATF maturity: Sandbox/Controlled/Trusted/Autonomous), framework refs: OWASP LLM/ASI, NIST AI 600-1, ISO 42001, MITRE ATLAS v5.1, CSA ATF, SOC 2, HIPAA, GDPR, FERPA |
 
 ---
@@ -304,8 +306,9 @@ DSPy and ChromaDB adapters are security quarantined and excluded from installati
 | LangChain (LCEL) | `FERPAFilterRunnable`, `make_ferpa_chain` | `[langchain]` |
 | LlamaIndex (postprocessor) | `FERPANodePostprocessor` | `[llama-index]` |
 | LlamaIndex (Workflow) | `FERPAWorkflowStep`, `FERPAFilterEvent` | `[llama-index]` |
-| Haystack 2.x (standalone) | `FERPAMetadataFilter` | [`ferpa-haystack`](https://github.com/ashutoshrana/haystack-ferpa-filter) |
-| Haystack 2.x (built-in) | `FERPAHaystackFilter` | `[haystack]` |
+| Haystack (standalone) | `FERPAMetadataFilter` | [`ferpa-haystack`](https://github.com/ashutoshrana/haystack-ferpa-filter) |
+| Haystack 2.20+ and 3.x | `FERPAHaystackFilter` | `[haystack]`; 3.x needs the deserialization allowlist |
+| Microsoft Agent Framework | `FERPAAgentMiddleware.as_native()` | `[maf]`; not part of `[all]` |
 | Google ADK | `ADKPolicyGuard` | [`regulated-ai-governance`](https://github.com/ashutoshrana/regulated-ai-governance) |
 | Pinecone | `PineconeComplianceFilter` | `[pinecone]`; adapter request and namespace behavior tested with stubs, not native service validation |
 | Weaviate | `WeaviateComplianceFilter` | `[weaviate]` |
@@ -313,7 +316,7 @@ DSPy and ChromaDB adapters are security quarantined and excluded from installati
 
 ---
 
-The legacy `integrations.maf.FERPAAgentMiddleware` exposes a duck-typed `on_message` hook tested with stubs. It is not a supported native Microsoft Agent Framework registration path. The former `[maf]` extra referenced an unavailable distribution and is omitted from `[all]`; use the framework-independent policy core until a native adapter is implemented and tested.
+`integrations.maf.FERPAAgentMiddleware.on_message` remains the duck-typed hook. `as_native()` returns Microsoft Agent Framework `FunctionMiddleware` for agent-framework-core 1.26.0. Install it with `[maf]`. That extra is not part of `[all]`.
 
 ## Repository structure
 
@@ -407,4 +410,4 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) and [GOVERNANCE.md](./GOVERNANCE.md). 
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, an OSI-approved license — see [LICENSE](LICENSE). The research record is under the same license: [docs/RESEARCH.md](docs/RESEARCH.md).

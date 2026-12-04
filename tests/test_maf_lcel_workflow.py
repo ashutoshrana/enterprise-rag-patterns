@@ -32,7 +32,7 @@ from enterprise_rag_patterns.compliance import RecordCategory, StudentIdentitySc
 # ---------------------------------------------------------------------------
 
 for _mod in (
-    "microsoft_agent_framework",
+    "agent_framework",
     "llama_index",
     "llama_index.core",
     "llama_index.core.workflow",
@@ -236,6 +236,18 @@ class TestFERPAAgentMiddleware:
         m = FERPAAgentMiddleware(scope=scope_s1)
         assert m.policy.scope is scope_s1
         assert m.raise_on_violation is False
+
+    def test_filters_dict_documents(self, middleware: FERPAAgentMiddleware) -> None:
+        allowed = {"student_id": "S-1", "institution_id": "inst-a", "category": "academic_record", "content": "ALLOWED"}
+        canary = {
+            "student_id": "S-2",
+            "institution_id": "inst-a",
+            "category": "academic_record",
+            "content": "SECRET_CANARY",
+        }
+        message = _FakeMessage(payload={"documents": [allowed, canary]})
+        asyncio.run(middleware.on_message(message, _next))
+        assert message.payload["documents"] == [allowed]
 
     def test_filters_cross_student_documents(self, middleware: FERPAAgentMiddleware) -> None:
         docs = [

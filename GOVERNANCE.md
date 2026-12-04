@@ -2,9 +2,17 @@
 
 ## Project model
 
-This project is currently maintainer-led.
+This project is MIT-licensed open source and is currently maintainer-led.
+The MIT grant is the whole license: use, modification, and redistribution do
+not require permission, and there is no contributor license agreement that
+asks for additional rights. Contributions are made under the same MIT license.
 
-The goal is to keep the repository focused on reusable enterprise architecture patterns for retrieval, workflow continuity, governed action boundaries, and human escalation.
+The regulatory modules are open research. They cite the sources recorded in
+[docs/RESEARCH.md](docs/RESEARCH.md). They do not establish that a deployment
+complies with FERPA, the EU AI Act, or any other law.
+
+The goal is to keep the repository focused on reusable retrieval patterns,
+audit records, and framework adapters that a host application can call.
 
 ## Decision principles
 
@@ -27,4 +35,5 @@ If the repository attracts sustained outside contributions, governance can evolv
 - reviewer responsibilities
 - contribution ownership by topic area
 
-Until then, the project should stay intentionally narrow and high-signal.
+Until then, review stays with the maintainer. That review practice does not
+narrow the MIT license.

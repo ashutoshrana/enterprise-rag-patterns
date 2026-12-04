@@ -15,5 +15,7 @@ def test_release_tag_guard():
 def test_all_extra_excludes_unavailable_legacy_sdk():
     metadata = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text()
     assert "microsoft-agent-framework" not in metadata
+    assert 'maf = ["agent-framework-core>=1.26.0"]' in metadata
     all_extra = next(line for line in metadata.splitlines() if line.startswith("all ="))
     assert ",maf]" not in all_extra
+    assert 'requires-python = ">=3.11"' in metadata

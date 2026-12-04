@@ -222,6 +222,9 @@ class TestLLM01PromptInjectionFilter:
 
 
 class TestLLM08EmbeddingWeaknessFilter:
+    def test_official_ids_match_published_editions(self) -> None:
+        assert LLM08EmbeddingWeaknessFilter.OFFICIAL_RISK_IDS == ("LLM08:2025", "LLM09:2026")
+
     def setup_method(self):
         self.f = LLM08EmbeddingWeaknessFilter()
 
@@ -410,6 +413,12 @@ class TestLLM08EmbeddingWeaknessFilter:
 
 
 class TestLLM06SensitiveDisclosureFilter:
+    def test_official_ids_are_not_the_historical_class_name(self) -> None:
+        assert "LLM06:2025" not in LLM06SensitiveDisclosureFilter.OFFICIAL_RISK_IDS
+        assert "LLM02:2025" in LLM06SensitiveDisclosureFilter.OFFICIAL_RISK_IDS
+        assert "LLM07:2025" in LLM06SensitiveDisclosureFilter.OFFICIAL_RISK_IDS
+        assert "LLM08:2026" in LLM06SensitiveDisclosureFilter.OFFICIAL_RISK_IDS
+
     def setup_method(self):
         self.f = LLM06SensitiveDisclosureFilter()
 
@@ -568,8 +577,8 @@ class TestLLM06SensitiveDisclosureFilter:
         r = self.f.filter(doc)
         assert r.filter_name == "LLM06SensitiveDisclosureFilter"
 
-    def test_45_regulation_contains_owasp_llm06(self):
-        """LLM06: regulation field contains LLM06 reference."""
+    def test_45_regulation_cites_sensitive_disclosure_not_llm06(self):
+        """A clean disclosure decision cites LLM02:2025, not the historical class number."""
         doc = {
             "pii_detected": False,
             "is_system_prompt": False,
@@ -580,7 +589,8 @@ class TestLLM06SensitiveDisclosureFilter:
             "requester_auth_level": 1,
         }
         r = self.f.filter(doc)
-        assert "LLM06" in r.regulation
+        assert "LLM02:2025" in r.regulation
+        assert "LLM06" not in r.regulation
 
     def test_46_requester_tenant_none_no_cross_tenant_violation(self):
         """LLM06: requester_tenant_id None → cross-tenant check skipped gracefully."""
