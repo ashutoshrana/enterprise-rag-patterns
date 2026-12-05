@@ -8,6 +8,10 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Install the `[maf]` extra in the publish workflow's release-validation step so the native Microsoft Agent Framework tests run instead of being skipped. The `importorskip("agent_framework")` guard remains as a backstop.
+
 ## [0.50.1] — 2026-12-05
 
 ### Fixed

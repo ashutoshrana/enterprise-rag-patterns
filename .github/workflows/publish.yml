@@ -42,7 +42,7 @@ jobs:
         run: |
           python scripts/check_release.py "$RELEASE_TAG"
           test "$(git rev-parse HEAD)" = "$(git rev-parse "$RELEASE_TAG^{commit}")"
-          pip install -e '.[dev,langchain,haystack,llama-index]'
+          pip install -e '.[dev,langchain,haystack,llama-index,maf]'
           pytest tests
           pytest integration_tests --ignore=integration_tests/test_native_vector_categories.py
 
