@@ -1,6 +1,6 @@
-# Migrating to 0.50.0
+# Migrating to 0.50.1
 
-Version 0.50.0 requires Python 3.11+. Python 3.10 is end of life as of 1 October 2026 and is no longer a supported interpreter for the core package. The paragraphs below that mention Python 3.10 describe the published 0.48.0 and 0.49.0 releases, not 0.50.0.
+Version 0.50.1 is the published release of the 0.50.0 library changes. 0.50.0 was tagged on 2026-12-04 but was never published to PyPI because release validation failed; 0.50.1 adds a test guard so that step can finish. Version 0.50.1 requires Python 3.11+. Python 3.10 is end of life as of 1 October 2026 and is no longer a supported interpreter for the core package. The paragraphs below that mention Python 3.10 describe the published 0.48.0 and 0.49.0 releases, not 0.50.1.
 
 Haystack 3.5.0 is the primary qualified line. Haystack 2.20.0 remains the minimum version exercised by the native CI cell. On Haystack 3, `Pipeline.loads` / `load` / `from_dict` reject this component unless `enterprise_rag_patterns.integrations._haystack_component` is allowlisted (`allowed_modules`, `allow_deserialization_module`, or `HAYSTACK_DESERIALIZATION_ALLOWLIST`). Allow every other custom component in the same serialized pipeline. The component does not acquire external resources and does not implement `warm_up`.
 

@@ -8,6 +8,12 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.50.1] — 2026-12-05
+
+### Fixed
+
+- Skip `integration_tests/test_maf_native.py` when `agent_framework` is not installed, so the PyPI publish workflow's validation step can finish. That step installs `[dev,langchain,haystack,llama-index]` and does not install the `[maf]` extra. Version 0.50.0 was tagged and released on GitHub on 2026-12-04 but was never published to PyPI because collection of that file raised `ModuleNotFoundError`. 0.50.1 contains the same library content as 0.50.0 plus this test guard. The `real-sdk-boundaries` CI job still runs the native MAF tests because it installs `[maf]`.
+
 ## [0.50.0] — 2026-12-04
 
 ### Changed

@@ -1,7 +1,7 @@
 # Ecosystem Coverage
 
 This document matches the source tree and `pyproject.toml` as of package
-version 0.50.0. It is a map of what this package ships. It is not a certification, and a sister repository is not a
+version 0.50.1. It is a map of what this package ships. It is not a certification, and a sister repository is not a
 support commitment from this package.
 
 ---

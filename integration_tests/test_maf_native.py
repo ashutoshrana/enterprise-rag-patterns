@@ -3,7 +3,10 @@
 import asyncio
 import json
 
-from agent_framework import Content, FunctionInvocationContext, FunctionTool
+import pytest
+
+agent_framework = pytest.importorskip("agent_framework")
+from agent_framework import Content, FunctionInvocationContext, FunctionTool  # noqa: E402
 
 from enterprise_rag_patterns.compliance import RecordCategory, StudentIdentityScope
 from enterprise_rag_patterns.integrations.maf import FERPAAgentMiddleware
