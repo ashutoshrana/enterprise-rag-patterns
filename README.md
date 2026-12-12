@@ -19,6 +19,8 @@ Use this package when you need framework-independent policy objects, multiple re
 
 **Limits:** your application must authenticate the caller, supply trustworthy authorization scopes and ingestion metadata, and route only filtered results into prompts. Public classification is an explicit trusted ingestion decision; missing private metadata is denied. These controls support access-policy implementation; installing the package does not establish legal compliance or secure an entire application.
 
+**Evidence:** the [measured retrieval boundary](#measured-retrieval-boundary) benchmark runs this package's Haystack adapter over a 9-record synthetic fixture (2 permitted records, 7 seeded unauthorized canaries). With no gate, all 9 records reach the prompt and 7 are unauthorized; with the package gate, 2 reach the prompt and none are unauthorized, with authorized recall 1.0 (Haystack 3.6.0 / Python 3.13, synchronous run; synthetic, not production evidence). Not using Haystack? The [Quick start](#quick-start) below filters plain document dictionaries with no framework.
+
 **Open source research:** the license is OSI-approved MIT, with no extra contributor agreement. What was checked on 3 December 2026, including sources and rejected claims, is in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ---
@@ -397,14 +399,20 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) and [GOVERNANCE.md](./GOVERNANCE.md). 
 
 ---
 
-## Part of the enterprise AI patterns trilogy
+## Related governance libraries
 
-| Library | Focus | Coverage |
-|---------|-------|---------|
-| **enterprise-rag-patterns** | What to retrieve | Policy collection and supported integrations; see validation scope above |
-| [ferpa-haystack](https://github.com/ashutoshrana/haystack-ferpa-filter) | Haystack-native FERPA filter | Standalone Haystack document filter |
-| [regulated-ai-governance](https://github.com/ashutoshrana/regulated-ai-governance) | What agents may do | 41 governance examples · 25 jurisdictions · 2,631 tests |
-| [integration-automation-patterns](https://github.com/ashutoshrana/integration-automation-patterns) | How data flows | 43 patterns · schema registry · GraphQL · 1,865 tests |
+Six independent libraries by the same author; adopt any one on its own.
+
+| Library | Focus | Use it when |
+|---------|-------|-------------|
+| [ferpa-haystack](https://github.com/ashutoshrana/haystack-ferpa-filter) (repo `haystack-ferpa-filter`) | Haystack-native FERPA filter | Haystack pipelines that need identity, institution and category checks on retrieved `Document`s |
+| **enterprise-rag-patterns** (this repo) | What to retrieve | Framework-independent retrieval policies and adapters for regulated RAG |
+| [regulated-ai-governance](https://github.com/ashutoshrana/regulated-ai-governance) | What agents may do | Action policies, audit records and SDK adapters for AI agents |
+| [confidence-escalation](https://github.com/ashutoshrana/confidence-escalation) | When an agent should stop | Confidence-gated escalation and pre-action gates for LLM agents |
+| [integration-automation-patterns](https://github.com/ashutoshrana/integration-automation-patterns) | How data flows | Idempotent events, outbox, sagas and an authenticated MCP resource server |
+| [voice-ai-governance](https://github.com/ashutoshrana/voice-ai-governance) | Voice and SMS | Warm-transfer state, PII scrubbing and consent checks for voice/SMS AI |
+
+Not sure which one you need? The [portfolio guide](https://github.com/ashutoshrana/ashutoshrana/blob/main/PROJECT_GUIDE.md) compares them.
 
 ---
 
